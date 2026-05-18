@@ -1,136 +1,181 @@
-import { useEffect, useState, useCallback} from "react";
+import { useEffect, useCallback,} from "react";
 import { BrowserRouter, Routes, Route,} from "react-router-dom";
+import { useDispatch, useSelector,} from "react-redux";
+import type { RootState,} from "./redux/store";
+import { setTodos,addTodo, deleteTodo, updateTodo, setEditingTodo,} from "./features/todo/todoSlice";
 import Dashboard from "./pages/Dashboard";
 import TablePage from "./pages/TablePage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import PrivateRoute from "./routes/PrivateRoute";
-import { getTodos, createTodo, updateTodo, deleteTodo,} from "./services/todoServices";
+import { getTodos, createTodo, updateTodo as updateTodoService,deleteTodo as deleteTodoService,} from "./services/todoServices";
 import type { Todo } from "./types/todo";
 
 const App = () => {
-  
 
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const dispatch = useDispatch();
+  const todos = useSelector(
+    (state: RootState) =>  state.todo.todos);
 
-  const [editingTodo, setEditingTodo] = useState<Todo | null>( null );
+  const editingTodo =
+    useSelector(
+      (state: RootState) =>  state.todo.editingTodo);
 
-  // FETCH TODOS
+  /* ========================= */
+  /* FETCH TODOS */
+  /* ========================= */
 
-  const fetchTodos = useCallback(
+  const fetchTodos =
+    useCallback(
       async () => {
-        const data = await getTodos();
-        setTodos(data);
+        try {
+          const data = await getTodos();
+          dispatch( setTodos(data) );
+
+        } catch (error) {
+          console.log( "Fetch Error",  error );
+        }
       },
-      []
+      [dispatch]
     );
 
-  useEffect(() => { fetchTodos(); }, [fetchTodos]);
+  useEffect(() => {
+    fetchTodos();
+  }, [fetchTodos]);
 
-  // ADD TODO
+  /* ========================= */
+  /* ADD TODO */
+  /* ========================= */
 
-  const handleAddTodo = useCallback(
+  const handleAddTodo =
+    useCallback(
       async (
         title: string,
         description: string,
         priority: string,
         dueDate: string
       ) => {
+        try {
+          const newTodo: Todo = {
+            id: Date.now(),
+            title,
+            description,
+            completed: false,
+            createdAt: new Date().toLocaleString(),
+            completedAt: null,
+            priority: priority as | "Low"| "Medium" | "High",
+            dueDate,
+          };
 
-        const newTodo: Todo = {
-          id: Date.now(),
-          title,
-          description,
-          completed: false,
-          createdAt: new Date().toLocaleString(),
-          completedAt: null,
-          priority: priority as "Low" | "Medium" |  "High",
-          dueDate,
-        };
-        const created = await createTodo( newTodo );
-        setTodos((prev) => [ created, ...prev, ]);
-        alert("Task Added Successfully ");
+          const created = await createTodo( newTodo);
+          dispatch( addTodo(created));
+          alert(  "✅ Task Added Successfully" );
+
+        } catch (error) {
+          console.log( "Add Error",  error );
+        }
       },
-      []
+      [dispatch]
     );
 
-  // DELETE
+  /* ========================= */
+  /* DELETE TODO */
+  /* ========================= */
 
   const handleDelete =
     useCallback(
-      async (id: number) => {
-        await deleteTodo(id);
-        setTodos((prev) => prev.filter( (todo) => todo.id !== id )
+      async (  id: number ) => {
+        const confirmDelete =  window.confirm(  "Are you sure you want to delete this task?" );
+        if (!confirmDelete)
+          return;
+        try {
+          await deleteTodoService( id );
+          dispatch( deleteTodo(id) );
+        } catch (error) {
+          console.log( "Delete Error", error);
+        }
+      },
+      [dispatch]
+    );
+
+  /* ========================= */
+  /* EDIT TODO */
+  /* ========================= */
+
+  const handleEdit = useCallback(
+      (todo: Todo) => {
+        dispatch(
+          setEditingTodo(todo)
         );
       },
-      []
+      [dispatch]
     );
 
-  // EDIT
+  /* ========================= */
+  /* UPDATE TODO */
+  /* ========================= */
 
-  const handleEdit =
-    useCallback( (todo: Todo) => {
-     setEditingTodo(todo);
+  const handleUpdate = useCallback(
+      async ( updatedTodo: Todo ) => {
+        try {
+          const updated = await updateTodoService( updatedTodo.id, updatedTodo );
+          dispatch( updateTodo(updated));
+          dispatch( setEditingTodo(null));
+          alert( "✅ Task Updated Successfully" );
+        } catch (error) {
+          console.log( "Update Error",  error );
+        }
       },
-      []
+      [dispatch]
     );
 
-  // UPDATE
+  /* ========================= */
+  /* TOGGLE COMPLETE */
+  /* ========================= */
 
-  const handleUpdate =
-    useCallback( async ( updatedTodo: Todo ) => {
-      const updated = await updateTodo( updatedTodo.id, updatedTodo );
+  const handleToggleComplete =useCallback( async ( todo: Todo) => {
+        try {
+          const updatedTodo: Todo = {
+            ...todo,
+            completed: !todo.completed,
+            completedAt:!todo.completed ? new Date().toLocaleString()  : null,
+          };
 
-      setTodos((prev) => prev.map((todo) => todo.id ===  updated.id ? updated : todo ));
-      setEditingTodo(null);
-      alert("Task Updated successfully");
+          const updated = await updateTodoService( todo.id, updatedTodo );
+
+          dispatch( updateTodo(updated) );
+
+        } catch (error) {
+          console.log( "Complete Error", error );
+        }
       },
-     []
-    );
-
-  // TOGGLE COMPLETE
-
-  const handleToggleComplete =
-    useCallback(async (todo: Todo) => {
-        const updatedTodo: Todo = { ...todo,
-          completed: !todo.completed,
-          completedAt: !todo.completed  ? new Date().toLocaleString(): null,
-        };
-
-        const updated = await updateTodo( todo.id, updatedTodo );
-
-        setTodos((prev) => prev.map((item) =>  item.id === updated.id ? updated: item )
-        );
-      },
-      []
+      [dispatch]
     );
 
   return (
-
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/register" element={ <Register /> } />
-
-        <Route path="/dashboard"
+        <Route path="/" element={<Login />}/>
+        <Route path="/register" element={<Register />} />
+        <Route  path="/dashboard"
           element={
             <PrivateRoute>
               <Dashboard
-                handleAddTodo={ handleAddTodo}
-                editingTodo={ editingTodo }
-                handleUpdate={ handleUpdate } />
+                handleAddTodo={ handleAddTodo  }
+                editingTodo={ editingTodo}
+                handleUpdate={ handleUpdate}
+              />
             </PrivateRoute>
           }
         />
-
         <Route path="/table"
           element={
             <PrivateRoute>
               <TablePage
                 todos={todos}
-                setTodos={setTodos} handleDelete={ handleDelete }
+                handleDelete={ handleDelete }
                 handleEdit={ handleEdit }
-                handleToggleComplete={ handleToggleComplete}
+                handleToggleComplete={ handleToggleComplete }
               />
             </PrivateRoute>
           }

@@ -26,10 +26,27 @@ const logout = () => {
   }
 };
 
+const email = localStorage.getItem( "userEmail" ) || "";
+const username = email.split("@")[0];
+
   return (
 
     <div className="container">
-      <h1> Add Todo  </h1>
+      <div className="premium-header">
+        <div className="header-left">
+         <div className="logo-section">
+          <h2> TaskFlow ✨  </h2>
+          <p>  Organize your day beautifully </p>
+         </div>
+        </div>
+      <div className="header-right">
+         <div className="welcome-card">
+          <span>  Welcome Back 👋  </span>
+          <h3>  {username}</h3>
+       </div>
+      </div>
+    </div>
+      <h1> Create your Todo  </h1>
       <div className="nav-buttons">
         <button onClick={() =>  navigate("/table") } >
           View Tasks
@@ -45,6 +62,13 @@ const logout = () => {
         editingTodo={ editingTodo}
         handleUpdate={ handleUpdate}
       />
+      <footer className="premium-footer">
+       <p>
+       © 2026 TaskFlow.
+       Built with React +
+       TypeScript + Redux ⚛️
+       </p>
+      </footer>
     </div>
   );
 };

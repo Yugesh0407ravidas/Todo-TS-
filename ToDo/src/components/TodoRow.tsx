@@ -1,118 +1,66 @@
 import React from "react";
-
-import { Draggable,} from "@hello-pangea/dnd";
-
-import type { Todo } from "../types/todo";
+import type {  Todo,} from "../types/todo";
 
 interface Props {
-
   todo: Todo;
-
   index: number;
-
-  handleDelete: (id: number) => void;
-
-  handleEdit: (todo: Todo) => void;
-
-  handleToggleComplete: ( todo: Todo) => void;
+  handleDelete: ( id: number ) => void;
+  handleEdit: ( todo: Todo) => void;
+  handleToggleComplete: ( todo: Todo ) => void;
 }
 
-const TodoRow = ({ todo, index, handleDelete, handleEdit, handleToggleComplete,}: Props) => {
+const TodoRow = ({
+  todo,
+  handleDelete,
+  handleEdit,
+  handleToggleComplete,
+}: Props) => {
 
   return (
-
-    <Draggable
-      draggableId={ todo.id.toString() }  index={index}>
-      {(provided) => (
-
-        <tr
-          ref={provided.innerRef}
-          {
-            ...provided.draggableProps
-          }
-          {
-            ...provided.dragHandleProps
-          }
+    <tr>
+      {/* TITLE */}
+      <td> {todo.title}</td>
+      {/* DESCRIPTION */}
+      <td> {todo.description} </td>
+      {/* STATUS */}
+      <td> {todo.completed ? "✅ Completed" : "⏳ Pending"} </td>
+      {/* PRIORITY */}
+      <td className={todo.priority.toLowerCase() } > {todo.priority} </td>
+      {/* CREATED */}
+      <td>{todo.createdAt} </td>
+      {/* COMPLETED AT */}
+      <td> {todo.completedAt || "-"} </td>
+      {/* DUE DATE */}
+      <td>{todo.dueDate}</td>
+      {/* ACTIONS */}
+      <td className="actions">
+        {/* EDIT */}
+        <button
+          className="edit-btn"
+          onClick={() => handleEdit(todo) }
         >
-          <td>
-            {todo.title}
-          </td>
-          <td>
-            {todo.description}
-          </td>
-          <td>
-            {todo.completed
-              ? "Completed"
-              : "Pending"}
-          </td>
+          Edit
+        </button>
 
-          <td
-            className={
-              todo.priority.toLowerCase()
-            }
-          >
-            {todo.priority}
-          </td>
+        {/* DELETE */}
+        <button
+          className="delete-btn"
+          onClick={() => { handleDelete(todo.id);
+          }
+        }
+        >
+          Delete
+        </button>
 
-          <td>
-            {todo.createdAt}
-          </td>
-
-          <td>
-            {
-              todo.completedAt ||
-              "-"
-            }
-          </td>
-
-          <td>
-            {todo.dueDate}
-          </td>
-
-          <td className="actions">
-
-            <button
-              className="edit-btn"
-              onClick={() => handleEdit(todo) } >
-              Edit
-            </button>
-
-           <button
-           className="delete-btn"
-            onClick={() => {
-
-          const confirmDelete = window.confirm( `Delete "${todo.title}" ?` );
-
-        if (confirmDelete) {
-         handleDelete( todo.id);
-    }
-  }}
->
-  Delete
-</button>
-
-            <button
-              className="complete-btn"
-              onClick={() =>
-                handleToggleComplete(
-                  todo
-                )
-              }
-            >
-              {todo.completed
-                ? "Undo"
-                : "Complete"}
-            </button>
-
-          </td>
-
-        </tr>
-      )}
-
-    </Draggable>
+        {/* COMPLETE */}
+        <button
+          className="complete-btn"
+          onClick={() =>  handleToggleComplete( todo) } >
+          {todo.completed  ? "Undo"  : "Complete"}
+        </button>
+      </td>
+    </tr>
   );
 };
 
-export default React.memo(
-  TodoRow
-);
+export default React.memo( TodoRow);

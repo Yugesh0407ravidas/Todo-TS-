@@ -20,6 +20,7 @@ const Login = () => {
 
     if ( storedUser.email === email && storedUser.password ===  password) {
       localStorage.setItem( "isAuth", "true");
+      localStorage.setItem( "userEmail",email);
       navigate("/dashboard");
     } else {
       alert( "Invalid Credentials");
@@ -27,6 +28,8 @@ const Login = () => {
   };
 
   return (
+
+     <div className="auth-page">
     <div className="auth-container">
       <h1>Login</h1>
       <form onSubmit={handleLogin}>
@@ -57,6 +60,7 @@ const Login = () => {
         </Link>
       </p>
 
+    </div>
     </div>
   );
 };

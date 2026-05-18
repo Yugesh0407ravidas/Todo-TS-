@@ -19,7 +19,9 @@ const Register = () => {
 
   return (
 
-    <div className="auth-container">
+    <div className="auth-page">
+
+   <div className="auth-container">
 
       <h1> Register </h1>
 
@@ -51,6 +53,10 @@ const Register = () => {
         </Link>
       </p>
     </div>
+
+ </div>
+
+  
   );
 };
 

@@ -1,18 +1,12 @@
-import { Droppable,} from "@hello-pangea/dnd";
-
 import TodoRow from "./TodoRow";
 
-import type { Todo } from "../types/todo";
+import type { Todo,} from "../types/todo";
 
 interface Props {
-
   todos: Todo[];
-
-  handleDelete: (id: number) => void;
-
+  handleDelete: ( id: number ) => void;
   handleEdit: ( todo: Todo) => void;
-
-  handleToggleComplete: ( todo: Todo ) => void;
+  handleToggleComplete: ( todo: Todo) => void;
 }
 
 const TodoTable = ({
@@ -23,77 +17,46 @@ const TodoTable = ({
 }: Props) => {
 
   return (
-
     <div className="table-container">
 
-      <table>
+      {/* EMPTY TODO MESSAGE */}
 
-        <thead>
-          <tr>
+      {todos.length === 0 ? (
+        <p className="empty-message">
+          No Todo Yet 😴
+          <br />
+          Please Add Todo ✨
+        </p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th> Title</th>
+              <th> Description </th>
+              <th> Status </th>
+              <th> Priority </th>
+              <th> Created </th>
+              <th> Completed </th>
+              <th> Due Date </th>
+              <th> Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {todos.map( ( todo,index) => (
+                <TodoRow
+                  key={todo.id}
+                  todo={todo}
+                  index={index}
+                  handleDelete={ handleDelete }
+                  handleEdit={ handleEdit }
+                  handleToggleComplete={ handleToggleComplete}
+                />
+              )
+            )}
 
-            <th>Title</th>
-
-            <th>Description</th>
-
-            <th>Status</th>
-
-            <th>Priority</th>
-
-            <th>Created</th>
-
-            <th>Completed</th>
-
-            <th>Due Date</th>
-
-            <th>Actions</th>
-
-          </tr>
-        </thead>
-
-        <Droppable droppableId="todos">
-
-          {(provided) => (
-
-            <tbody
-              ref={
-                provided.innerRef
-              }
-              {
-                ...provided.droppableProps
-              }
-            >
-
-              {todos.map(
-                (todo, index) => (
-
-                  <TodoRow
-                    key={todo.id}
-                    todo={todo}
-                    index={index}
-                    handleDelete={
-                      handleDelete
-                    }
-                    handleEdit={
-                      handleEdit
-                    }
-                    handleToggleComplete={
-                      handleToggleComplete
-                    }
-                  />
-                )
-              )}
-
-              {
-                provided.placeholder
-              }
-
-            </tbody>
-          )}
-
-        </Droppable>
-
-      </table>
-
+          </tbody>
+        </table>
+      )}
     </div>
   );
 };

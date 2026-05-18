@@ -1,10 +1,5 @@
-import {
-  useState,
-  useEffect,
-} from "react";
-
+import { useState, useEffect,} from "react";
 import type { Todo } from "../types/todo";
-
 interface Props {
 
   handleAddTodo: (
@@ -13,12 +8,8 @@ interface Props {
     priority: string,
     dueDate: string
   ) => void;
-
   editingTodo: Todo | null;
-
-  handleUpdate: (
-    todo: Todo
-  ) => void;
+  handleUpdate: ( todo: Todo ) => void;
 }
 
 const TodoForm = ({
@@ -27,39 +18,18 @@ const TodoForm = ({
   handleUpdate,
 }: Props) => {
 
-  const [title, setTitle] =
-    useState("");
-
-  const [
-    description,
-    setDescription,
-  ] = useState("");
-
-  const [priority, setPriority] =
-    useState("Medium");
-
-  const [dueDate, setDueDate] =
-    useState("");
+  const [title, setTitle] =  useState("");
+  const [  description,  setDescription, ] = useState("");
+  const [  priority,  setPriority,] = useState("");
+  const [dueDate, setDueDate] =  useState("");
 
   useEffect(() => {
 
     if (editingTodo) {
-
-      setTitle(
-        editingTodo.title
-      );
-
-      setDescription(
-        editingTodo.description
-      );
-
-      setPriority(
-        editingTodo.priority
-      );
-
-      setDueDate(
-        editingTodo.dueDate
-      );
+      setTitle( editingTodo.title  );
+      setDescription(  editingTodo.description );
+      setPriority(  editingTodo.priority );
+      setDueDate(  editingTodo.dueDate );
     }
 
   }, [editingTodo]);
@@ -67,12 +37,11 @@ const TodoForm = ({
   const handleSubmit = (
     e: React.FormEvent
   ) => {
-
     e.preventDefault();
-
     if (
       !title.trim() ||
-      !description.trim()
+      !description.trim() ||
+      !priority
     )
       return;
 
@@ -82,96 +51,93 @@ const TodoForm = ({
         ...editingTodo,
         title,
         description,
-        priority:
-          priority as
-          "Low" |
-          "Medium" |
-          "High",
+        priority:  priority as| "Low" | "Medium" | "High",
         dueDate,
       });
 
     } else {
-
       handleAddTodo(
         title,
         description,
         priority,
         dueDate
       );
-    }
 
+    }
     setTitle("");
     setDescription("");
-    setPriority("Medium");
+    setPriority("");
     setDueDate("");
   };
 
   return (
+
     <form
       className="todo-form"
-      onSubmit={
-        handleSubmit
-      }
+      onSubmit={  handleSubmit}
     >
+
+      {/* TITLE */}
 
       <input
         type="text"
         placeholder="Task Title"
         value={title}
-        onChange={(e) =>
-          setTitle(
-            e.target.value
-          )
+        required
+        onChange={(e) =>  setTitle(  e.target.value )
         }
       />
+
+      {/* DESCRIPTION */}
 
       <textarea
         placeholder="Task Description"
         value={description}
-        onChange={(e) =>
-          setDescription(
-            e.target.value
-          )
+        required
+        onChange={(e) => setDescription(  e.target.value )
         }
       />
+
+      {/* PRIORITY */}
 
       <select
         value={priority}
-        onChange={(e) =>
-          setPriority(
-            e.target.value
-          )
-        }
+        onChange={(e) => setPriority( e.target.value  ) }
+        required
       >
-        <option value="Low">
-          Low
-        </option>
 
-        <option value="Medium">
-          Medium
+        <option
+          value=""
+          disabled
+          hidden
+        >
+         Give Priority
         </option>
-
-        <option value="High">
-          High
-        </option>
+        <option value="Low">  Low </option>
+        <option value="Medium"> Medium </option>
+        <option value="High"> High</option>
       </select>
 
+      {/* DATE */}
+
       <input
-        type="date"
+        type="text"
+        placeholder="Add Date"
+        required
         value={dueDate}
-        onChange={(e) =>
-          setDueDate(
-            e.target.value
-          )
-        }
+        onFocus={(e) => (e.target.type = "date")}
+        onBlur={(e) => {
+          if (!e.target.value)  {
+             e.target.type = "text" }
+             }}
+        onChange={(e) => setDueDate( e.target.value  ) }
       />
 
-      <button type="submit">
-        {editingTodo
-          ? "Update"
-          : "Add Task"}
-      </button>
+      {/* BUTTON */}
 
+      <button type="submit">
+        {editingTodo? "Update Task" : "Add Task"}
+      </button>
     </form>
   );
 };
